@@ -1,0 +1,18 @@
+# vLLM / serving config — 4 GPU tensor parallel (AICR)
+# Pair with: TENSOR_PARALLEL_SIZE=4 sbatch run_vllm_benchmark.sh
+# Update Slurm --gpus=4 when submitting this config.
+
+model: meta-llama/Meta-Llama-3-8B-Instruct
+dtype: bfloat16
+tensor_parallel_size: 4
+pipeline_parallel_size: 1
+max_model_len: 8192
+gpu_memory_utilization: 0.90
+max_num_seqs: 256
+enforce_eager: false
+trust_remote_code: false
+
+benchmark:
+  num_prompts: 100
+  input_len: 512
+  output_len: 128

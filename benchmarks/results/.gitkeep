@@ -1,0 +1,2 @@
+# Keeps the empty results/ directory in git.
+# Benchmark CSVs and Slurm logs are written here (gitignored preferred).

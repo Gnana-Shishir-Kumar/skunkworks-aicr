@@ -1,0 +1,22 @@
+# Ignore local secrets and machine-specific artifacts
+.env
+skunkworks-env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Benchmark outputs (keep directory via .gitkeep)
+benchmarks/results/*
+!benchmarks/results/.gitkeep
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

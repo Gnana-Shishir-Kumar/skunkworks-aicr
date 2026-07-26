@@ -1,0 +1,75 @@
+# values-override.yaml — llm-d Helm values tuned for the AICR cluster
+#
+# This is a starting scaffold. Align field names with the llm-d chart version
+# you install; chart schemas evolve. Prefer documenting overrides here rather
+# than editing upstream defaults in-place.
+
+# Replica / routing sketch for multi-GPU inference on AICR
+replicaCount: 1
+
+image:
+  # Override if AICR mirrors container images
+  pullPolicy: IfNotPresent
+
+# Model serving defaults — mirror Track 1 baseline where possible
+model:
+  name: meta-llama/Meta-Llama-3-8B-Instruct
+  dtype: bfloat16
+  maxModelLen: 8192
+
+# Parallelism — start with 2 GPUs; scale via chart-supported knobs
+parallelism:
+  tensorParallelSize: 2
+  pipelineParallelSize: 1
+
+resources:
+  limits:
+    nvidia.com/gpu: "2"
+    memory: 64Gi
+    cpu: "16"
+  requests:
+    nvidia.com/gpu: "2"
+    memory: 32Gi
+    cpu: "8"
+
+# Node selection — adjust labels to match AICR GPU node pools
+nodeSelector: {}
+# Example:
+# nodeSelector:
+#   nvidia.com/gpu.product: "NVIDIA-A100-SXM4-40GB"
+
+tolerations: []
+# Example for GPU taints:
+# tolerations:
+#   - key: nvidia.com/gpu
+#     operator: Exists
+#     effect: NoSchedule
+
+affinity: {}
+
+service:
+  type: ClusterIP
+  port: 8000
+
+# Observability hooks for Track 1 / Track 3 load studies
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: false
+
+# Hugging Face secret — create separately:
+#   kubectl -n llm-d create secret generic hf-token --from-literal=token=$HF_TOKEN
+env:
+  - name: HF_HOME
+    value: /models/huggingface
+  - name: HUGGING_FACE_HUB_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: hf-token
+        key: token
+        optional: true
+
+persistence:
+  enabled: true
+  size: 200Gi
+  # storageClassName: aicr-fast-ssd  # set to AICR's RWX/RWO class
